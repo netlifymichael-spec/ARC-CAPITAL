@@ -1,15 +1,22 @@
-name: Build ARC Capital
-on: [push, workflow_dispatch]
+name: Build ARC Capital Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+permissions:
+  contents: read
 jobs:
-  apk:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o AT.zip
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: gradle assembleDebug --no-daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run dist
       - uses: actions/upload-artifact@v4
-        with: { name: ARC-Capital-apk, path: app/build/outputs/apk/debug/*.apk }
+        with:
+          name: ARC-Capital-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
